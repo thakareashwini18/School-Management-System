@@ -107,3 +107,20 @@ This project was developed as a learning project to understand Java application 
 ## Author
 
 Ashwini Thakare
+
+## Application Screenshots
+
+### Home Page
+![Home Page](Screenshots/homepage.PNG)
+
+### Student Management
+![Student Management](Screenshots/StudentManagement.PNG)
+
+### Teacher Management
+![Teacher Management](Screenshots/TeacherManagement.PNG)
+
+### Class Management
+![Class Management](Screenshots/ClassManagement.PNG)
+
+### New Admission
+![New Admission](Screenshots/New%20Admission.PNG)
