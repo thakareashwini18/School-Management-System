@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Teacher</title>
+    <style>
+        body { margin: 0; background: #f3f6fc; font-family: 'Segoe UI', Arial, sans-serif; color: #24344d; }
+        .navbar { background: #142d50; padding: 20px 7%; display: flex; justify-content: flex-end; gap: 30px; }
+        .navbar a { color: white; text-decoration: none; font-weight: bold; }
+        .banner { padding: 40px 8%; color: white; background: linear-gradient(90deg, #142d50, #3478b8); }
+        .banner h1 { margin: 0; }
+        .banner p { margin-bottom: 0; }
+        .container { max-width: 650px; margin: 35px auto; padding: 0 20px; }
+        .card { background: white; padding: 35px; border-radius: 14px; box-shadow: 0 5px 22px rgba(20,45,80,.09); }
+        .card h2 { color: #142d50; margin-top: 0; }
+        .field { margin-bottom: 20px; }
+        label { display: block; font-weight: 600; margin-bottom: 8px; }
+        input { width: 100%; padding: 13px; border: 1px solid #d6deea; border-radius: 7px; font-size: 15px; box-sizing: border-box; }
+        .actions { display: flex; gap: 12px; margin-top: 25px; }
+        button, .cancel { padding: 13px 22px; border: none; border-radius: 7px; font-size: 15px; font-weight: bold; text-decoration: none; cursor: pointer; }
+        button { background: #16845b; color: white; }
+        .cancel { background: #e8eef7; color: #142d50; }
+        @media(max-width:600px) { .navbar { justify-content: center; flex-wrap: wrap; gap: 15px; } .card { padding: 22px; } }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="/">Home</a>
+    <a href="/students">Students</a>
+    <a href="/classes">Classes</a>
+    <a href="/teachers">Teachers</a>
+</nav>
+
+<section class="banner">
+    <h1>Edit Teacher Details</h1>
+    <p>Update teacher information and contact details.</p>
+</section>
+
+<div class="container">
+    <div class="card">
+        <h2>Teacher Information</h2>
+
+        <form th:action="@{/teachers/update}" th:object="${teacher}" method="post">
+            <input type="hidden" th:field="*{id}">
+
+            <div class="field">
+                <label>Teacher Name</label>
+                <input type="text" th:field="*{teacherName}" required>
+            </div>
+
+            <div class="field">
+                <label>Subject</label>
+                <input type="text" th:field="*{subject}" required>
+            </div>
+
+            <div class="field">
+                <label>Qualification</label>
+                <input type="text" th:field="*{qualification}" required>
+            </div>
+
+            <div class="field">
+                <label>Email Address</label>
+                <input type="email" th:field="*{email}">
+            </div>
+
+            <div class="field">
+                <label>Phone Number</label>
+                <input type="tel" th:field="*{phone}">
+            </div>
+
+            <div class="actions">
+                <button type="submit">Update Teacher</button>
+                <a href="/teachers" class="cancel">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

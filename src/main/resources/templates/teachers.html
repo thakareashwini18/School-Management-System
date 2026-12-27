@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Records</title>
+    <style>
+        body {
+            margin: 0;
+            background: #f3f6fc;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: #24344d;
+        }
+        .navbar {
+            background: #142d50;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: flex-end;
+            gap: 30px;
+        }
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .banner {
+            padding: 40px 8%;
+            color: white;
+            background: linear-gradient(90deg, #142d50, #3478b8);
+        }
+        .banner h1 { margin: 0; }
+        .banner p { margin-bottom: 0; }
+        .container {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .add-button {
+            background: #16845b;
+            color: white;
+            padding: 13px 20px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .table-card {
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 5px 22px rgba(20,45,80,.09);
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        th {
+            background: #edf3fb;
+            color: #142d50;
+            padding: 15px;
+        }
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e8edf4;
+        }
+        tr:hover td { background: #f8faff; }
+        .edit {
+            color: #1769aa;
+            font-weight: bold;
+            text-decoration: none;
+        }
+        .delete {
+            color: #d04444;
+            font-weight: bold;
+            text-decoration: none;
+        }
+        .empty {
+            text-align: center;
+            color: #718096;
+            padding: 30px;
+        }
+        @media(max-width:600px) {
+            .navbar { justify-content: center; flex-wrap: wrap; gap: 15px; }
+            .table-card { padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="/">Home</a>
+    <a href="/students">Students</a>
+    <a href="/classes">Classes</a>
+    <a href="/teachers">Teachers</a>
+    <a href="/teachers/add">Add Teacher</a>
+</nav>
+
+<section class="banner">
+    <h1>Teacher Management</h1>
+    <p>Manage teacher information, subjects and qualifications.</p>
+</section>
+
+<div class="container">
+    <div class="toolbar">
+        <h2>All Teachers</h2>
+        <a href="/teachers/add" class="add-button">+ Add New Teacher</a>
+    </div>
+
+    <div class="table-card">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Subject</th>
+                    <th>Qualification</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="teacher : ${teachers}">
+                    <td th:text="${teacher.id}"></td>
+                    <td th:text="${teacher.teacherName}"></td>
+                    <td th:text="${teacher.subject}"></td>
+                    <td th:text="${teacher.qualification}"></td>
+                    <td th:text="${teacher.email}"></td>
+                    <td th:text="${teacher.phone}"></td>
+                    <td>
+                        <a class="edit"
+                           th:href="@{/teachers/edit/{id}(id=${teacher.id})}">Edit</a>
+                        &nbsp; | &nbsp;
+                        <a class="delete"
+                           th:href="@{/teachers/delete/{id}(id=${teacher.id})}"
+                           onclick="return confirm('Delete this teacher?')">Delete</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(teachers)}">
+                    <td colspan="7" class="empty">No teachers added yet. Add your first teacher!</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>
