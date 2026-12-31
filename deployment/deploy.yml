@@ -1,0 +1,121 @@
+
+---
+- name: Deploy School Management System
+  hosts: manage
+  become: yes
+  gather_facts: yes
+
+  vars:
+    app_dir: /opt/school-management-system
+    repo_url: https://github.com/thakareashwini18/School-Management-System.git
+
+    db_name: school_db
+    db_user: schooluser
+    db_password: "CHANGE_ME_BEFORE_DEPLOYMENT"
+
+    app_jar: school-management-system-0.0.1-SNAPSHOT.jar
+
+  tasks:
+
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Install Java, MySQL and required packages
+      ansible.builtin.apt:
+        name:
+          - openjdk-25-jdk
+          - mysql-server
+          - git
+          - curl
+          - unzip
+        state: present
+
+    - name: Start and enable MySQL
+      ansible.builtin.service:
+        name: mysql
+        state: started
+        enabled: yes
+
+    - name: Create database and MySQL user
+      ansible.builtin.shell: |
+        mysql <<SQL
+        CREATE DATABASE IF NOT EXISTS {{ db_name }};
+        CREATE USER IF NOT EXISTS '{{ db_user }}'@'localhost'
+          IDENTIFIED BY '{{ db_password }}';
+        ALTER USER '{{ db_user }}'@'localhost'
+          IDENTIFIED BY '{{ db_password }}';
+        GRANT ALL PRIVILEGES ON {{ db_name }}.* 
+          TO '{{ db_user }}'@'localhost';
+        FLUSH PRIVILEGES;
+        SQL
+      no_log: true
+
+    - name: Create application directory
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        owner: ubuntu
+        group: ubuntu
+        mode: '0755'
+
+    - name: Clone GitHub repository
+      ansible.builtin.git:
+        repo: "{{ repo_url }}"
+        dest: "{{ app_dir }}"
+        version: main
+      become_user: ubuntu
+
+    - name: Build Spring Boot application
+      ansible.builtin.command:
+        cmd: ./mvnw -B -DskipTests clean package
+        chdir: "{{ app_dir }}"
+      become_user: ubuntu
+
+    - name: Create systemd service
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/school-management.service
+        owner: root
+        group: root
+        mode: '0600'
+        content: |
+          [Unit]
+          Description=School Management System
+          After=network.target mysql.service
+          Requires=mysql.service
+
+          [Service]
+          User=ubuntu
+          WorkingDirectory={{ app_dir }}
+          Environment="DB_URL=jdbc:mysql://localhost:3306/{{ db_name }}"
+          Environment="DB_USERNAME={{ db_user }}"
+          Environment="DB_PASSWORD={{ db_password }}"
+          ExecStart=/usr/bin/java -jar {{ app_dir }}/target/{{ app_jar }}
+          Restart=always
+          RestartSec=5
+
+          [Install]
+          WantedBy=multi-user.target
+      no_log: true
+
+    - name: Reload systemd
+      ansible.builtin.systemd:
+        daemon_reload: yes
+
+    - name: Start School Management application
+      ansible.builtin.systemd:
+        name: school-management
+        state: restarted
+        enabled: yes
+
+    - name: Wait for application port 8080
+      ansible.builtin.wait_for:
+        host: 127.0.0.1
+        port: 8080
+        delay: 10
+        timeout: 120
+
+    - name: Deployment completed
+      ansible.builtin.debug:
+        msg: "School Management System is running on port 8080."
